@@ -586,9 +586,41 @@ const WEEKS = Array.from({length: 10}, (_, i) => ({
   days: DAYS.slice(i * 7, (i + 1) * 7)
 }));
 
+const THEMES = {
+  dark: {
+    bg: "#07090D",
+    headerBg: "#0B0E15",
+    textPrimary: "#DDE3ED",
+    textSecondary: "#4A5568",
+    textHeading: "#F0F4FF",
+    border: "#181F2E",
+    borderLight: "#1E2533",
+    cardBg: "#0B0E15",
+    muted: "#2A3348",
+    detailPanel: "#0B0E15",
+    scrollbar: "#2A3348"
+  },
+  light: {
+    bg: "#F1F5F9",
+    headerBg: "#FFFFFF",
+    textPrimary: "#0F172A",
+    textSecondary: "#475569",
+    textHeading: "#1E293B",
+    border: "#E2E8F0",
+    borderLight: "#CBD5E1",
+    cardBg: "#FFFFFF",
+    muted: "#94A3B8",
+    detailPanel: "#FFFFFF",
+    scrollbar: "#CBD5E1"
+  }
+};
+
 export default function App() {
   const [selectedDay, setSelectedDay] = useState(null);
   const [activePhaseFilter, setActivePhaseFilter] = useState(0);
+  const [isDarkMode, setIsDarkMode] = useState(true);
+
+  const theme = isDarkMode ? THEMES.dark : THEMES.light;
 
   const dayData = selectedDay ? DAYS[selectedDay - 1] : null;
   const phase = dayData ? getPhase(dayData.day) : null;
@@ -603,19 +635,20 @@ export default function App() {
   return (
     <div style={{
       minHeight: "100vh",
-      background: "#07090D",
-      color: "#DDE3ED",
+      background: theme.bg,
+      color: theme.textPrimary,
       fontFamily: "'IBM Plex Mono', 'Fira Code', monospace",
       display: "flex",
       flexDirection: "column",
+      transition: "background 0.3s, color 0.3s",
     }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Bebas+Neue&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         ::-webkit-scrollbar { width: 3px; height: 3px; }
-        ::-webkit-scrollbar-thumb { background: #2A3348; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb { background: ${theme.scrollbar}; border-radius: 2px; }
         .day-cell { cursor: pointer; transition: all 0.15s ease; border-radius: 6px; }
-        .day-cell:hover { transform: scale(1.08); z-index: 10; position: relative; }
+        .day-cell:hover { transform: scale(1.05); z-index: 10; position: relative; box-shadow: 0 10px 20px rgba(0,0,0,${isDarkMode ? 0.3 : 0.05}); }
         .phase-tab { cursor: pointer; transition: all 0.2s; border: none; }
         .close-btn { cursor: pointer; transition: opacity 0.15s; }
         .close-btn:hover { opacity: 0.7; }
@@ -623,28 +656,34 @@ export default function App() {
         @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
         .glow-line { animation: glowPulse 3s ease-in-out infinite; }
         @keyframes glowPulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+        .theme-toggle { cursor: pointer; border: 1px solid ${theme.border}; background: ${theme.cardBg}; border-radius: 8px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: ${theme.textPrimary}; transition: all 0.2s; }
+        .theme-toggle:hover { background: ${isDarkMode ? "#181F2E" : "#F8FAFC"}; border-color: ${theme.textSecondary}; }
       `}</style>
 
       {/* Header */}
-      <div style={{ background: "#0B0E15", borderBottom: "1px solid #181F2E", padding: "20px 20px 14px" }}>
+      <div style={{ background: theme.headerBg, borderBottom: `1px solid ${theme.border}`, padding: "20px 20px 14px", transition: "background 0.3s, border-color 0.3s" }}>
         <div style={{ maxWidth: 980, margin: "0 auto" }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 14, flexWrap: "wrap" }}>
-            <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(28px,4vw,42px)", letterSpacing: 3, color: "#F0F4FF", lineHeight: 1 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
+            <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(32px,5vw,48px)", letterSpacing: 3, color: theme.textHeading, lineHeight: 1 }}>
               70-DAY AI ENGINEER ROADMAP
             </h1>
-            <span style={{ fontSize: 11, color: "#4A5568", letterSpacing: 3, textTransform: "uppercase" }}>GenAI + Agentic · 6hrs/day</span>
+            <span style={{ fontSize: 13, color: theme.textSecondary, letterSpacing: 3, textTransform: "uppercase" }}>GenAI + Agentic · 6hrs/day</span>
+            
+            <button className="theme-toggle" onClick={() => setIsDarkMode(!isDarkMode)} title={`Switch to ${isDarkMode ? "Light" : "Dark"} Mode`}>
+              {isDarkMode ? "☼" : "☾"}
+            </button>
           </div>
 
           {/* Phase filter tabs */}
           <div style={{ display: "flex", gap: 6, marginTop: 14, flexWrap: "wrap" }}>
-            {[{ id: 0, label: "All Phases", color: "#4A5568" }, ...PHASES].map(p => (
+            {[{ id: 0, label: "All Phases", color: theme.textSecondary }, ...PHASES].map(p => (
               <button key={p.id} className="phase-tab"
                 onClick={() => setActivePhaseFilter(p.id)}
                 style={{
-                  padding: "5px 14px", borderRadius: 20, fontSize: 11, letterSpacing: 1,
-                  background: activePhaseFilter === p.id ? (p.color || "#4A5568") + "22" : "transparent",
-                  border: `1px solid ${activePhaseFilter === p.id ? (p.color || "#4A5568") : "#1E2533"}`,
-                  color: activePhaseFilter === p.id ? (p.color || "#CBD5E1") : "#4A5568",
+                  padding: "6px 16px", borderRadius: 20, fontSize: 12, letterSpacing: 1,
+                  background: activePhaseFilter === p.id ? (p.color || theme.textSecondary) + "22" : "transparent",
+                  border: `1px solid ${activePhaseFilter === p.id ? (p.color || theme.textSecondary) : theme.border}`,
+                  color: activePhaseFilter === p.id ? (p.color || theme.textPrimary) : theme.textSecondary,
                   cursor: "pointer",
                 }}>
                 {p.label}{p.title ? `: ${p.title}` : ""}
@@ -663,13 +702,12 @@ export default function App() {
             const weekPhase = getPhase(firstDay.day);
             return (
               <div key={week} style={{ marginBottom: 18 }}>
-                {/* Week header */}
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                  <span style={{ fontSize: 10, letterSpacing: 3, color: weekPhase?.color || "#4A5568", textTransform: "uppercase", flexShrink: 0 }}>
+                  <span style={{ fontSize: 13, letterSpacing: 3, color: weekPhase?.color || theme.textSecondary, textTransform: "uppercase", flexShrink: 0 }}>
                     WK {week}
                   </span>
-                  <div style={{ height: 1, flex: 1, background: `linear-gradient(90deg, ${weekPhase?.color || "#1E2533"}44, transparent)` }} />
-                  <span style={{ fontSize: 10, color: "#2A3348", letterSpacing: 1 }}>
+                  <div style={{ height: 1, flex: 1, background: `linear-gradient(90deg, ${weekPhase?.color || theme.border}44, transparent)` }} />
+                  <span style={{ fontSize: 12, color: theme.textSecondary, letterSpacing: 1 }}>
                     Day {days[0].day}–{days[days.length - 1].day}
                   </span>
                 </div>
@@ -685,17 +723,17 @@ export default function App() {
                         style={{
                           padding: "10px 8px",
                           background: isSelected
-                            ? `${p?.color}22`
-                            : `${p?.color}09`,
-                          border: `1px solid ${isSelected ? p?.color : p?.color + "33"}`,
+                            ? `${p?.color}${isDarkMode ? "22" : "15"}`
+                            : isDarkMode ? `${p?.color}09` : "transparent",
+                          border: `1px solid ${isSelected ? p?.color : isDarkMode ? p?.color + "33" : theme.border}`,
                           minHeight: 80,
                           position: "relative",
-                          boxShadow: isSelected ? `0 0 12px ${p?.color}33` : "none",
+                          boxShadow: isSelected ? `0 0 12px ${p?.color}${isDarkMode ? "33" : "15"}` : "none",
                         }}>
-                        <div style={{ fontSize: 16, fontWeight: 600, color: isSelected ? p?.color : p?.color + "AA", lineHeight: 1, marginBottom: 5 }}>
+                        <div style={{ fontSize: 19, fontWeight: 700, color: isSelected ? p?.color : p?.color + "AA", lineHeight: 1, marginBottom: 5 }}>
                           {String(d.day).padStart(2, "0")}
                         </div>
-                        <div style={{ fontSize: 9, lineHeight: 1.4, color: isSelected ? "#CBD5E1" : "#4A5568" }}>
+                        <div style={{ fontSize: 11, lineHeight: 1.4, color: isSelected ? theme.textPrimary : theme.textSecondary }}>
                           {d.topic.length > 38 ? d.topic.slice(0, 36) + "…" : d.topic}
                         </div>
                         {isSelected && (
@@ -725,18 +763,18 @@ export default function App() {
             <div className="chip" style={{
               width: 340,
               height: "100%",
-              background: "#0B0E15",
+              background: theme.detailPanel,
               borderLeft: `1px solid ${phase.color}33`,
               overflowY: "auto",
-              padding: "20px 18px",
+              padding: "24px 20px",
             }}>
               {/* Day Header */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
                 <div>
-                  <div style={{ fontSize: 10, letterSpacing: 3, color: phase.color, textTransform: "uppercase", marginBottom: 4 }}>
+                  <div style={{ fontSize: 12, letterSpacing: 3, color: phase.color, textTransform: "uppercase", marginBottom: 6 }}>
                     {phase.label} · Day {dayData.day}
                   </div>
-                  <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, letterSpacing: 2, color: "#F0F4FF", lineHeight: 1.2 }}>
+                  <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, letterSpacing: 2, color: theme.textHeading, lineHeight: 1.1 }}>
                     {dayData.topic}
                   </div>
                 </div>
@@ -749,45 +787,45 @@ export default function App() {
               {/* Subtopics */}
               <Section label="What to Cover" color={phase.color}>
                 {dayData.subtopics.map((s, i) => (
-                  <div key={i} style={{ display: "flex", gap: 8, marginBottom: 7 }}>
-                    <span style={{ color: phase.color, flexShrink: 0, fontSize: 10, marginTop: 2 }}>◆</span>
-                    <span style={{ fontSize: 11, color: "#94A3B8", lineHeight: 1.55 }}>{s}</span>
+                  <div key={i} style={{ display: "flex", gap: 10, marginBottom: 8 }}>
+                    <span style={{ color: phase.color, flexShrink: 0, fontSize: 12, marginTop: 2 }}>◆</span>
+                    <span style={{ fontSize: 13, color: theme.textSecondary, lineHeight: 1.6 }}>{s}</span>
                   </div>
                 ))}
               </Section>
 
               {/* Project */}
               <Section label="Build Today" color={phase.color}>
-                <div style={{ background: `${phase.color}0D`, border: `1px solid ${phase.color}33`, borderRadius: 8, padding: "10px 12px" }}>
-                  <div style={{ fontSize: 11, color: "#CBD5E1", lineHeight: 1.6 }}>▸ {dayData.project}</div>
+                <div style={{ background: `${phase.color}0D`, border: `1px solid ${phase.color}33`, borderRadius: 10, padding: "12px 14px" }}>
+                  <div style={{ fontSize: 13, color: theme.textPrimary, lineHeight: 1.65 }}>▸ {dayData.project}</div>
                 </div>
               </Section>
 
               {/* Resource */}
               <Section label="Resource" color={phase.color}>
-                <div style={{ fontSize: 11, color: "#94A3B8", lineHeight: 1.5, padding: "8px 10px", background: "#0F1420", borderRadius: 6, border: "1px solid #1E2533" }}>
+                <div style={{ fontSize: 13, color: theme.textSecondary, lineHeight: 1.5, padding: "10px 12px", background: isDarkMode ? "#0F1420" : "#F8FAFC", borderRadius: 8, border: `1px solid ${theme.border}` }}>
                   📖 {dayData.resource}
                 </div>
               </Section>
 
               {/* Outcome */}
               <Section label="End-of-Day Outcome" color={phase.color}>
-                <div style={{ fontSize: 12, color: phase.color, lineHeight: 1.6, padding: "8px 10px", background: `${phase.color}0A`, borderRadius: 6, border: `1px solid ${phase.color}33`, fontStyle: "italic" }}>
+                <div style={{ fontSize: 14, color: phase.color, lineHeight: 1.6, padding: "10px 12px", background: `${phase.color}0A`, borderRadius: 8, border: `1px solid ${phase.color}33`, fontStyle: "italic" }}>
                   ✓ {dayData.outcome}
                 </div>
               </Section>
 
               {/* Nav */}
-              <div style={{ display: "flex", gap: 8, marginTop: 20 }}>
+              <div style={{ display: "flex", gap: 10, marginTop: 24 }}>
                 {selectedDay > 1 && (
                   <button onClick={() => setSelectedDay(d => d - 1)}
-                    style={{ flex: 1, padding: "8px", background: "#0F1420", border: "1px solid #1E2533", borderRadius: 6, color: "#64748B", fontSize: 11, cursor: "pointer" }}>
+                    style={{ flex: 1, padding: "10px", background: isDarkMode ? "#0F1420" : "#F8FAFC", border: `1px solid ${theme.border}`, borderRadius: 8, color: theme.textSecondary, fontSize: 13, cursor: "pointer" }}>
                     ← Day {selectedDay - 1}
                   </button>
                 )}
                 {selectedDay < 70 && (
                   <button onClick={() => setSelectedDay(d => d + 1)}
-                    style={{ flex: 1, padding: "8px", background: `${phase.color}15`, border: `1px solid ${phase.color}44`, borderRadius: 6, color: phase.color, fontSize: 11, cursor: "pointer" }}>
+                    style={{ flex: 1, padding: "10px", background: `${phase.color}15`, border: `1px solid ${phase.color}44`, borderRadius: 8, color: phase.color, fontSize: 13, cursor: "pointer" }}>
                     Day {selectedDay + 1} →
                   </button>
                 )}
@@ -798,7 +836,7 @@ export default function App() {
       </div>
 
       {!selectedDay && (
-        <div style={{ textAlign: "center", padding: "0 0 20px", color: "#2A3348", fontSize: 11, letterSpacing: 2 }}>
+        <div style={{ textAlign: "center", padding: "0 0 20px", color: theme.muted, fontSize: 13, letterSpacing: 2 }}>
           CLICK ANY DAY TO SEE FULL BREAKDOWN
         </div>
       )}
@@ -808,8 +846,8 @@ export default function App() {
 
 function Section({ label, color, children }) {
   return (
-    <div style={{ marginBottom: 16 }}>
-      <div style={{ fontSize: 9, letterSpacing: 3, color: color, textTransform: "uppercase", marginBottom: 8, opacity: 0.8 }}>
+    <div style={{ marginBottom: 20 }}>
+      <div style={{ fontSize: 11, letterSpacing: 4, color: color, textTransform: "uppercase", marginBottom: 10, opacity: 0.9 }}>
         {label}
       </div>
       {children}
